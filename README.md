@@ -1,11 +1,13 @@
 # Earth Under Oath: The Case for a Living World
 
 A space-themed browser game. The Universe has filed a case against Earth, and you are Earth's defender.
-(Status: **Task 1 – engineering foundation only.** There is no gameplay yet.)
+(Status: **Task 1 – engineering foundation only.** There is no gameplay yet. The current look is a temporary placeholder, not the final art direction.)
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 20 or newer. Everything used here is free.
+You need [Node.js](https://nodejs.org) **22.22.2 or newer on 22.x, 24.15 or newer, or 26+**. Everything used here is free.
+The strictest development tool (jsdom 31, used only by the tests) sets this range; Vitest 5 also needs Node 22.12+, so
+Node 20 is not supported. Players only need a web browser, not Node.
 
 ```
 npm install        # one time

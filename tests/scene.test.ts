@@ -59,13 +59,24 @@ describe('title and placeholder scenes (smoke test)', () => {
     expect(save.get().progress.hasStarted).toBe(true);
   });
 
-  it('Back to Title returns, and Continue appears after starting', () => {
+  it('first visit shows only "Begin the Case"; with progress it shows only "Continue"', () => {
     const { m } = setup();
+    const labels = () => [...root.querySelectorAll('button')].map((b) => b.textContent);
+    expect(labels()).toEqual(['Begin the Case']);
     root.querySelector<HTMLButtonElement>('button.primary')!.click();
-    root.querySelector<HTMLButtonElement>('button')!.click();
+    root.querySelector<HTMLButtonElement>('button')!.click(); // Back to Title
     expect(m.current()).toBe('title');
-    const labels = [...root.querySelectorAll('button')].map((b) => b.textContent);
-    expect(labels).toContain('Continue');
+    expect(labels()).toEqual(['Continue']);
+    expect(labels().join(' ')).not.toMatch(/restart/i);
+  });
+
+  it('Continue opens the game scene without changing saved progress', () => {
+    const save = new SaveStore(null);
+    save.update((d) => { d.progress.hasStarted = true; });
+    const { m } = setup(save);
+    root.querySelector<HTMLButtonElement>('button')!.click();
+    expect(m.current()).toBe('game');
+    expect(save.get().progress.hasStarted).toBe(true);
   });
 
   it('warns when progress cannot be saved', () => {

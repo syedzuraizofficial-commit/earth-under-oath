@@ -47,6 +47,14 @@ feature inherits the problem.
 3. Why does the save have a version number?
 4. Why are there no libraries in the finished game?
 
+### Task 1 corrections (after ChatGPT director review)
+These changes were requested by ChatGPT and implemented by Claude (AI). The student made no decisions here.
+- **Node version:** README and `package.json` now state the real requirement (Node 22.22.2+ on 22.x, 24.15+, or 26+).
+  Reason: the test tools (jsdom 31 and Vitest 5) do not support Node 20. Option chosen by Claude, pending director approval.
+- **Title screen:** removed the "Restart the Case" button because it did not actually reset progress.
+  First visit shows "Begin the Case"; saved progress shows "Continue".
+- **Look:** the gold-on-dark-blue style is marked as a temporary placeholder in the code and README.
+
 ### Verification status (what was and was not checked)
 Checked by tooling: type-check, 19 tests, production build, no external URLs in the build.
 **Not checked:** how it looks and feels in a real browser, on phones, or with a screen reader.

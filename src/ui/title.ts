@@ -28,25 +28,26 @@ export function createTitleScene(ctx: SceneContext): Scene {
     mount(root) {
       const state = ctx.save.get();
 
+      // Simple, honest flow:
+      //   first visit       -> "Begin the Case"
+      //   progress exists   -> "Continue"
+      // (A proper reset feature will be designed in a later task.)
       const buttons = el('div', { className: 'button-row' });
-      const begin = el('button', {
+      const hasProgress = state.progress.hasStarted;
+      const main = el('button', {
         className: 'btn primary',
-        text: state.progress.hasStarted ? 'Restart the Case' : 'Begin the Case',
+        text: hasProgress ? 'Continue' : 'Begin the Case',
         attrs: { type: 'button' },
       });
-      begin.addEventListener('click', () => {
-        ctx.save.update((d) => {
-          d.progress.hasStarted = true;
-        });
+      main.addEventListener('click', () => {
+        if (!hasProgress) {
+          ctx.save.update((d) => {
+            d.progress.hasStarted = true;
+          });
+        }
         ctx.goTo('game');
       });
-      buttons.append(begin);
-
-      if (state.progress.hasStarted) {
-        const cont = el('button', { className: 'btn', text: 'Continue', attrs: { type: 'button' } });
-        cont.addEventListener('click', () => ctx.goTo('game'));
-        buttons.prepend(cont);
-      }
+      buttons.append(main);
 
       const children: Node[] = [
         el('p', { className: 'eyebrow', text: 'A case before the cosmos' }),
@@ -68,10 +69,10 @@ export function createTitleScene(ctx: SceneContext): Scene {
         );
       }
 
-      const main = el('main', { className: 'screen title' }, [buildStarfield(60), el('div', { className: 'panel' }, children)]);
-      root.append(main);
-      // Put keyboard focus on the first button so Enter/Space works immediately.
-      buttons.querySelector('button')?.focus();
+      const screen = el('main', { className: 'screen title' }, [buildStarfield(60), el('div', { className: 'panel' }, children)]);
+      root.append(screen);
+      // Put keyboard focus on the button so Enter/Space works immediately.
+      main.focus();
     },
     unmount() {},
   };
