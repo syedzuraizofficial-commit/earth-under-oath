@@ -12,7 +12,7 @@ fill in the "Student" lines in your own words.
 
 ### What was built
 A Vite + TypeScript project with a title screen, a placeholder game scene, a scene manager, a
-failure-safe versioned save system, 19 automatic tests, and a README.
+failure-safe versioned save system, 20 automatic tests, and a README.
 
 ### Why
 The game needs a reliable base before any gameplay. If saving or screen switching is shaky, every later
@@ -56,6 +56,6 @@ These changes were requested by ChatGPT and implemented by Claude (AI). The stud
 - **Look:** the gold-on-dark-blue style is marked as a temporary placeholder in the code and README.
 
 ### Verification status (what was and was not checked)
-Checked by tooling: type-check, 19 tests, production build, no external URLs in the build.
+Checked by tooling: type-check, 20 tests, production build, no external URLs in the build.
 **Not checked:** how it looks and feels in a real browser, on phones, or with a screen reader.
 Please open it and look.
