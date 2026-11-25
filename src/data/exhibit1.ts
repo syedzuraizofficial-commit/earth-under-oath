@@ -180,7 +180,7 @@ export const exhibit1: ExhibitDefinition = {
       studentExplanation: 'A turning point when oxygen finally started to stay in the air instead of disappearing.',
       sourceId: 'nasa-astrobiology',
       caveat:
-        'Oxygen-producing photosynthesis began before this event. Whether biology directly triggered it, or changes in Earth’s geology made it possible, is still being studied.',
+        'Evidence indicates that oxygen-producing photosynthesis was present before this event, but its precise evolutionary origin remains debated. Whether biological oxygen production directly triggered the event, or changes in Earth’s geology helped make it possible, is still being studied.',
     },
 
     // ---------------- PATH C: OCEANIC CARBON TRANSPORT ----------------
@@ -372,7 +372,7 @@ export const exhibit1: ExhibitDefinition = {
       fragmentA: 'oxygenic-photosynthesis',
       fragmentB: 'great-oxidation',
       feedback:
-        'Oxygen-producing photosynthesis began before the Great Oxidation Event, possibly long before, and its exact start is debated. Oxygen is the missing step: link what photosynthesis makes to the event.',
+        'Evidence indicates that oxygen-producing photosynthesis was present before the Great Oxidation Event, although its exact evolutionary origin remains debated. Oxygen is the missing step: connect what photosynthesis produces to the event.',
     },
     {
       fragmentA: 'oxygen-sinks',

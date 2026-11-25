@@ -140,3 +140,16 @@ Requested by ChatGPT and made by Claude (AI). The student made no decisions here
 - **Open question for the director:** a few other sentences still say the same thing more definitely (see the final report).
   They were left alone because this correction was limited to one sentence.
 - **Verification:** type-check, 77 tests and production build re-run after the change. Not re-checked by a science reviewer or in a real browser.
+
+
+### Task 2 wording consistency correction (after ChatGPT director approval)
+Requested and worded by the ChatGPT director; applied by Claude (AI). The student made no decisions here.
+- **What changed:** two sentences in `src/data/exhibit1.ts` that said oxygen-producing photosynthesis "began before" the Great Oxidation
+  Event now say that evidence indicates it was present before the event while its precise evolutionary origin remains debated.
+  - the caveat on "Great Oxidation Event" (it also now says biological oxygen production and/or geology helped make the event possible);
+  - the feedback for the photosynthesis / Great Oxidation Event wrong link.
+- **Why:** to match the earlier correction and NASA's archived report, which says the timing of the onset is debated.
+- **Tests:** the old check for the words "before this event" was replaced by checks for the qualified wording, and one new test
+  confirms the uncertainty is kept in all three places and that no text says flatly "began/evolved before". Nothing was weakened or removed.
+- **Unchanged:** the NASA source reference, evidence relationships, gameplay logic and all other science text.
+- **Verification:** type-check, all tests and production build re-run. Not reviewed by a science expert or in a real browser.

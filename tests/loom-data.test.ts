@@ -57,7 +57,9 @@ describe('Exhibit I data (AC1, AC2, AC8)', () => {
     expect(byId('oxygenic-photosynthesis').caveat).toMatch(/debated/i);
     expect(byId('oxygen-sinks').caveat).toMatch(/debate/i);
     expect(byId('biological-oxygen').caveat).toMatch(/used up by chemical reactions/i);
-    expect(byId('great-oxidation').caveat).toMatch(/before this event/i);
+    expect(byId('great-oxidation').caveat).toMatch(/present before this event/i);
+    expect(byId('great-oxidation').caveat).toMatch(/precise evolutionary origin remains debated/i);
+    expect(byId('great-oxidation').caveat).toMatch(/still being studied/i);
     expect(byId('organic-carbon').caveat).toMatch(/recycled/i);
     expect(byId('deep-ocean-storage').caveat).toMatch(/only a fraction/i);
   });
@@ -66,6 +68,22 @@ describe('Exhibit I data (AC1, AC2, AC8)', () => {
     const text = byId('oxygenic-photosynthesis').scientificExplanation + byId('oxygenic-photosynthesis').studentExplanation;
     expect(text).not.toMatch(/\d\.\d billion|billion years ago/i);
     expect(byId('oxygenic-photosynthesis').caveat).toMatch(/span more than a billion years/i);
+  });
+
+  it('keeps the oxygenic-photosynthesis timing consistent and qualified everywhere', () => {
+    const photosynthesis = byId('oxygenic-photosynthesis');
+    expect(photosynthesis.scientificExplanation).toMatch(/remains debated/i);
+    expect(photosynthesis.scientificExplanation).toMatch(/close to the Great Oxidation Event/i);
+
+    const mistake = exhibit1.misconnections.find(
+      (m) => [m.fragmentA, m.fragmentB].sort().join('/') === 'great-oxidation/oxygenic-photosynthesis',
+    )!;
+    expect(mistake.feedback).toMatch(/present before the Great Oxidation Event/i);
+    expect(mistake.feedback).toMatch(/exact evolutionary origin remains debated/i);
+
+    // No text may say flatly that it began / evolved / emerged before the event.
+    const everything = JSON.stringify(exhibit1);
+    expect(everything).not.toMatch(/(began|evolved|emerged|started) before (the Great Oxidation Event|this event)/i);
   });
 
   it('never claims the Great Oxidation Event created the carbon pump (it may only deny it)', () => {
