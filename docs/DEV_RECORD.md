@@ -59,3 +59,71 @@ These changes were requested by ChatGPT and implemented by Claude (AI). The stud
 Checked by tooling: type-check, 20 tests, production build, no external URLs in the build.
 **Not checked:** how it looks and feels in a real browser, on phones, or with a screen reader.
 Please open it and look.
+
+
+---
+
+## Task 2 – Exhibit I data model and validation logic (no screen yet)
+
+### What was built
+- `src/loom/types.ts`: the shapes of the data (pathways, evidence fragments, verbs, rules, results, progress).
+- `src/data/exhibit1.ts`: all Exhibit I content: 3 pathways, 12 evidence fragments, 8 verbs, 9 connection rules,
+  9 "tempting wrong link" feedback entries, 3 sources, and the central question.
+- `src/loom/validate.ts`: `checkConnection` (is this connection right, and what should we tell the player?) and
+  `findDataProblems` (spots mistakes if you edit the data).
+- `src/loom/progress.ts`: `attemptConnection`, pathway completion, and thesis support.
+- Tests: 57 new tests in `tests/loom-*.test.ts`.
+
+### Why
+This is the rule book for the signature mechanic. A screen can be drawn later, but the game must first know, correctly,
+what counts as a scientifically valid link. Keeping content (data) apart from rules (logic) means the science text can be
+edited without risking the logic.
+
+### How it works (plain language)
+- **Fragments** are the evidence cards. Each belongs to exactly one pathway.
+- A **rule** says: "from fragment X to fragment Y, with verb V, is valid", plus why, plus a hint if the verb is wrong.
+- `checkConnection` asks, in order: do both fragments exist? Is it the same fragment twice? Are they in different pathways
+  (always rejected)? Do they match a rule (then is the verb right)? Is it the right pair backwards? Is it a known tempting
+  mistake (it has its own message)? Otherwise a generic message that names the pathway.
+- "Interacts with" and "reacts with" are accepted in either direction (`eitherDirection`), because those relationships go both ways.
+- **Pathway complete** = every rule in that pathway has been made. **Thesis supported** = all three pathways complete.
+  Completing one pathway never completes another.
+- Progress is a plain list of rule ids, and every update returns a new object.
+
+### Who did what
+| Item | Source |
+| --- | --- |
+| Three-pathway design, scientific requirements, verb ideas, acceptance criteria | Approved by ChatGPT (director) from Gemini's specification |
+| All Task 2 code, tests, the wording of every explanation and feedback message, the choice of which wrong links get custom feedback, this record | Written by Claude (AI) |
+| Student decisions in this task | None recorded. Nothing is claimed here |
+
+Science text was drafted by Claude from the three approved sources (read during this task) and **still needs a human review**.
+
+### Decisions Claude made that need approval (not student decisions)
+1. Path structure: A and B use the middle fragment as a hub (the field; the oxygen). C is a straight chain.
+2. "Interacts with" and "reacts with" work in either direction; the other six verbs are one-way.
+3. Eight verbs are used. "Helps regulate" was listed as an example but no approved link needed it, so it was left out.
+4. Wrong-verb hints point at the idea without printing the correct verb (a test checks this).
+5. Great Oxidation Event timing is quoted from the archived NASA report as "about 2.4 to 2.3 billion years ago". The start of
+   oxygen-producing photosynthesis is never given as one date.
+
+### Student decisions (fill in yourself)
+- [ ] Which wording in the evidence cards do you want to change so it sounds like you?
+- [ ] Are there other tempting wrong links you want players to get feedback for?
+- [ ] Anything else you decided: _______
+
+### Student experiments (fill in yourself, only what you really did)
+- [ ] Ran `npm test` and read the names of the tests.
+- [ ] Changed one verb in a rule in `src/data/exhibit1.ts` and watched which tests failed.
+- [ ] Tried to add a rule that links two pathways and saw the data check catch it.
+
+### Interview prep: could you explain these in your own words?
+1. Why are the three pathways not connected to each other? What does "convergence of evidence" mean?
+2. What three things must match for a connection to be correct?
+3. Why does the game say "helps reduce" instead of "prevents" for the magnetic field?
+4. Why does the game not give one date for when oxygen-producing photosynthesis began?
+5. What does a pathway need to be complete, and what does the thesis need?
+
+### Verification status
+Checked by tooling: type-check, 77 tests (including 4 deliberate code breaks that the tests caught), production build, no network
+code. **Not checked:** the science text by an expert or the director, any screen (none exists yet), real browsers.

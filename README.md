@@ -1,7 +1,7 @@
 # Earth Under Oath: The Case for a Living World
 
 A space-themed browser game. The Universe has filed a case against Earth, and you are Earth's defender.
-(Status: **Task 1 – engineering foundation only.** There is no gameplay yet. The current look is a temporary placeholder, not the final art direction.)
+(Status: **Task 2 – Exhibit I data model and validation logic.** There is still no Loom screen to play. The current look is a temporary placeholder, not the final art direction.)
 
 ## Run it
 
@@ -24,7 +24,9 @@ npm run typecheck  # check types only
 | --- | --- |
 | `src/core` | Scene manager and the save system (no game content) |
 | `src/ui` | Screens: title and the placeholder game scene |
-| `src/data`, `loom`, `exhibits`, `courtroom`, `verdict`, `audio` | Empty on purpose. Reserved for later tasks |
+| `src/data` | Game content as plain data. `exhibit1.ts` holds Exhibit I (pathways, evidence, rules, sources) |
+| `src/loom` | Causality Loom logic with no screen code: `types.ts`, `validate.ts` (is this connection right?), `progress.ts` (pathway and thesis completion) |
+| `src/exhibits`, `courtroom`, `verdict`, `audio` | Empty on purpose. Reserved for later tasks |
 | `tests` | Automatic tests (development only, not shipped to players) |
 | `docs/DEV_RECORD.md` | The student development record |
 
@@ -37,6 +39,11 @@ cleans up the old scene, empties the page, and builds the new one.
 numbered "envelope" (`{ version, savedAt, data }`). The version number lets a future update upgrade old
 saves. If storage is blocked, full, or holds damaged data, the game still runs from memory and the title
 screen warns the player. Unreadable saves are copied to a backup key rather than deleted.
+
+**Causality Loom data model** (`src/loom`, `src/data/exhibit1.ts`): Exhibit I has three independent pathways of four
+evidence fragments each. A connection is correct only if the source fragment, the destination fragment AND the relationship
+verb all match one rule. Wrong attempts return specific feedback. A pathway is complete when all its rules are made; the central
+thesis is supported only when all three pathways are complete. No rule links two pathways. Nothing here draws anything yet.
 
 ## Rules this project follows
 
