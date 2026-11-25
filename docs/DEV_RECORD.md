@@ -127,3 +127,16 @@ Science text was drafted by Claude from the three approved sources (read during 
 ### Verification status
 Checked by tooling: type-check, 77 tests (including 4 deliberate code breaks that the tests caught), production build, no network
 code. **Not checked:** the science text by an expert or the director, any screen (none exists yet), real browsers.
+
+
+### Task 2 science correction (after ChatGPT director review)
+Requested by ChatGPT and made by Claude (AI). The student made no decisions here.
+- **What changed:** in `src/data/exhibit1.ts`, the scientific explanation of "Oxygen-producing photosynthesis" no longer says
+  flatly that it "evolved before the Great Oxidation Event". It now says it may have evolved much earlier, that the precise onset
+  remains debated, and that some estimates place it close to the Great Oxidation Event.
+- **Why:** NASA's archived report says estimates range from before 3.7 billion years ago to about 2.4 to 2.3 billion years ago,
+  so a definite "before" was too strong. The fragment's caveat and source were left as they were.
+- **Nothing else changed:** no gameplay logic, relationships or other science text.
+- **Open question for the director:** a few other sentences still say the same thing more definitely (see the final report).
+  They were left alone because this correction was limited to one sentence.
+- **Verification:** type-check, 77 tests and production build re-run after the change. Not re-checked by a science reviewer or in a real browser.

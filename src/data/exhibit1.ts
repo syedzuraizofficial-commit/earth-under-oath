@@ -141,7 +141,7 @@ export const exhibit1: ExhibitDefinition = {
       pathwayId: 'atmospheric',
       shortDescription: 'Photosynthesis that releases oxygen, which evolved in microbes.',
       scientificExplanation:
-        'Oxygenic photosynthesis uses light to build organic matter and releases molecular oxygen (O2) as a waste product. It evolved before the Great Oxidation Event.',
+        'Oxygenic photosynthesis uses light to build organic matter and releases molecular oxygen (O2) as a waste product. It may have evolved much earlier, but the precise onset of oxygen-producing photosynthesis remains debated. Some estimates place it close to the Great Oxidation Event.',
       studentExplanation: 'Tiny living things used sunlight to make their food and let oxygen go as a leftover.',
       sourceId: 'nasa-astrobiology',
       caveat:
