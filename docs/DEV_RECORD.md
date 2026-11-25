@@ -153,3 +153,15 @@ Requested and worded by the ChatGPT director; applied by Claude (AI). The studen
   confirms the uncertainty is kept in all three places and that no text says flatly "began/evolved before". Nothing was weakened or removed.
 - **Unchanged:** the NASA source reference, evidence relationships, gameplay logic and all other science text.
 - **Verification:** type-check, all tests and production build re-run. Not reviewed by a science expert or in a real browser.
+
+
+### Task 2 final verification summary (as approved by the director)
+This summary is added at the end. The earlier Task 2 entries above are historical and were left unchanged.
+Re-measured by Claude (AI) after the last Task 2 correction:
+- **Node version:** v22.23.5.
+- **Tests:** 78 passing (5 test files).
+- **TypeScript:** zero errors.
+- **Production build:** successful (5.04 kB JS, 1.73 kB CSS, 0.66 kB HTML).
+- **Runtime dependencies:** none.
+- **Real-browser verification:** none yet. Nothing in Task 2 has been opened in a browser, and the student still needs to
+  run `npm run dev` and look at the game.
