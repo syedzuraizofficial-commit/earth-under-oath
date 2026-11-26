@@ -1,7 +1,7 @@
 # Earth Under Oath: The Case for a Living World
 
 A space-themed browser game. The Universe has filed a case against Earth, and you are Earth's defender.
-(Status: **Task 2 – Exhibit I data model and validation logic.** There is still no Loom screen to play. The current look is a temporary placeholder, not the final art direction.)
+(Status: **Task 3 – first playable Causality Loom (Exhibit I prototype).** Functional, not final art. The current look is a temporary placeholder, not the final art direction.)
 
 ## Run it
 
@@ -18,14 +18,20 @@ npm test           # run the automatic tests
 npm run typecheck  # check types only
 ```
 
+## Try the Loom
+
+Run `npm run dev`, open the address it prints, press **Begin the Case**, then **Enter Exhibit I**.
+Inspect evidence cards, select a **From** and a **To** fragment, choose a relationship word, and press **Test connection**.
+Complete all three pathways to support the central case. Progress is kept while the page stays open, but is not saved yet.
+
 ## Folder map
 
 | Folder | Purpose |
 | --- | --- |
 | `src/core` | Scene manager and the save system (no game content) |
-| `src/ui` | Screens: title and the placeholder game scene |
+| `src/ui` | Screens: title, placeholder courtroom, and the playable Loom (`loom.ts`) |
 | `src/data` | Game content as plain data. `exhibit1.ts` holds Exhibit I (pathways, evidence, rules, sources) |
-| `src/loom` | Causality Loom logic with no screen code: `types.ts`, `validate.ts` (is this connection right?), `progress.ts` (pathway and thesis completion) |
+| `src/loom` | Causality Loom logic with no screen code: `types.ts`, `validate.ts` (is this connection right?), `progress.ts` (pathway and thesis completion), `interaction.ts` (what the player does: select, choose a verb, test) |
 | `src/exhibits`, `courtroom`, `verdict`, `audio` | Empty on purpose. Reserved for later tasks |
 | `tests` | Automatic tests (development only, not shipped to players) |
 | `docs/DEV_RECORD.md` | The student development record |

@@ -165,3 +165,76 @@ Re-measured by Claude (AI) after the last Task 2 correction:
 - **Runtime dependencies:** none.
 - **Real-browser verification:** none yet. Nothing in Task 2 has been opened in a browser, and the student still needs to
   run `npm run dev` and look at the game.
+
+
+---
+
+## Task 3 – First playable Causality Loom (Exhibit I prototype)
+
+### What was built
+- `src/loom/interaction.ts`: what the player does, as plain functions: inspect a card, select From/To, choose a verb, swap, clear, test the connection.
+  It asks `attemptConnection` (Task 2) whether the connection is right. It contains no science rules.
+- `src/ui/loom.ts`: the screen. It draws the three pathways, the 12 evidence cards, the relationship words, the feedback box, pathway
+  progress and the central case. It contains no science content either (a test checks this).
+- `src/core/scene.ts`: a new `loom` scene and a small in-memory `session` so progress survives leaving and re-entering the Loom.
+- `src/ui/game.ts`: the placeholder courtroom now has an "Enter Exhibit I" button.
+- `src/style.css`: simple functional layout (one column on phones, two columns on wide screens). Still placeholder styling, not final art.
+- Tests: `tests/loom-interaction.test.ts` and `tests/loom-ui.test.ts`.
+
+### Why
+This is the first time the game can actually be played. Keeping the "what the player does" logic separate from the drawing code means
+it can be tested without a browser, and the later art-and-animation tasks can replace the screen without touching the rules.
+
+### How it works (plain language)
+1. You press **Inspect** on a card to read the science, the plain-words version, the caveat and the source.
+2. You press **Select** on two cards. The first is **From**, the second is **To**. (Swap exchanges them.)
+3. You pick one relationship word and press **Test connection**.
+4. The game asks the Task 2 rules. Correct: the connection is added, the pathway progress goes up, and you see why it is valid.
+   Wrong: you see specific feedback, and your selection stays so you can change the word or swap direction.
+5. The screen never blocks you from choosing cards in different pathways. The rules reject those and explain why. This keeps the
+   screen free of science rules.
+6. A pathway is complete after its 3 connections. The central case becomes "supported" only when all 3 pathways are complete.
+
+### Who did what
+| Item | Source |
+| --- | --- |
+| Required functionality and acceptance criteria for Task 3 | Approved by ChatGPT (director) |
+| All Task 3 code, tests, on-screen wording (instructions, headings, button text), layout choices, this record | Written by Claude (AI) |
+| Student decisions in this task | None recorded. Nothing is claimed here |
+
+### Decisions Claude made that need approval (not student decisions)
+1. Controls: Inspect / Select buttons and radio buttons, no drag-and-drop (simple, keyboard and touch friendly).
+2. After a correct connection the builder clears. After a mistake it keeps the selection so the player can adjust it.
+3. Choosing a third fragment replaces the "To" fragment.
+4. Only one card's details are open at a time.
+5. Small change to Task 1 core: `SceneContext` now carries an in-memory `session` (not saved to localStorage).
+6. The courtroom's "Back to Title" button stays first in the page; "Enter Exhibit I" comes after it. The courtroom label now reads
+   "Courtroom (placeholder)".
+7. The relationship words are laid out in columns so the whole builder and its feedback fit on a laptop screen.
+
+### Student decisions (fill in yourself)
+- [ ] Which instruction wording on the Loom screen do you want to change?
+- [ ] Is the order Inspect, Select, Choose word, Test easy to follow? What would you change?
+- [ ] Anything else you decided: _______
+
+### Student experiments (fill in yourself, only what you really did)
+- [ ] Ran `npm run dev` and played all three pathways to the end.
+- [ ] Tried connecting cards from two different pathways and read the feedback.
+- [ ] Changed one piece of on-screen text in `src/ui/loom.ts` and saw it update.
+
+### Interview prep: could you explain these in your own words?
+1. What is the difference between `interaction.ts` and `ui/loom.ts`? Why are they separate?
+2. Why does the screen allow you to pick cards from different pathways if the game rejects the connection?
+3. What happens to your selection after a wrong answer, and after a right answer? Why?
+4. How does the game decide the central case is supported?
+5. Where is progress kept right now, and what happens when you refresh the page?
+
+### Verification status
+**Automated (by Claude):** type-check, 115 tests (78 earlier + 37 new covering the player workflow in a simulated page), production build.
+**Real browser (by Claude, headless Chromium):** the built game was served locally and a full playthrough was driven by real clicks at a
+1280x800 desktop size and a 390x844 phone size. Checked: all 9 connections complete, thesis supported, wrong verb and cross-pathway
+feedback shown, no horizontal scrolling, every button and radio at least 44px tall, feedback visible after testing, no console
+errors, no requests to outside servers. Screenshots were looked at. This found one real problem (the feedback was cut off at the bottom
+of the side panel on a short laptop screen), which was fixed.
+**Not checked:** a student's own inspection with `npm run dev`; real phones; Safari or Firefox; screen readers; full keyboard-only play
+by hand (focus is kept on the clicked button, which is tested, but nothing more); the science text by an expert.

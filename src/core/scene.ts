@@ -6,13 +6,24 @@
 //   2. empty the page area,
 //   3. mount() the new scene.
 
+import type { LoomProgress } from '../loom/types';
+import { createProgress } from '../loom/progress';
 import type { SaveStore } from './save';
 
-export type SceneId = 'title' | 'game';
+export type SceneId = 'title' | 'game' | 'loom';
+
+/**
+ * Things remembered while the page stays open, shared between scenes.
+ * (It is NOT saved to localStorage yet: a page refresh starts the Loom again.)
+ */
+export interface Session {
+  loomProgress: LoomProgress;
+}
 
 export interface SceneContext {
   goTo(id: SceneId): void;
   save: SaveStore;
+  session: Session;
 }
 
 export interface Scene {
@@ -32,7 +43,7 @@ export class SceneManager {
     private readonly root: HTMLElement,
     save: SaveStore,
   ) {
-    this.ctx = { goTo: (id) => this.goTo(id), save };
+    this.ctx = { goTo: (id) => this.goTo(id), save, session: { loomProgress: createProgress() } };
   }
 
   register(id: SceneId, factory: SceneFactory): void {

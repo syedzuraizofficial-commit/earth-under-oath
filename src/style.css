@@ -63,3 +63,42 @@ h2:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   .twinkle { animation: none; }
 }
+
+/* ---- Causality Loom prototype (Task 3): functional layout, NOT final art ---- */
+.loom { max-width: 72rem; margin: 0 auto; padding: 1rem; }
+.loom header { margin-bottom: 1rem; }
+.loom h1 { margin: 0.25rem 0 0.75rem; }
+.loom h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+.loom h3 { font-size: 0.95rem; margin: 0.75rem 0 0.25rem; }
+.loom h1:focus { outline: none; }
+.card { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.card p, .card ul, .card ol { margin: 0.4rem 0; }
+.note { font-size: 0.85rem; color: var(--muted); }
+.loom-layout { display: grid; gap: 1rem; }
+.fragments, .made { list-style: none; padding: 0; }
+.made { list-style: disc; padding-left: 1.25rem; font-size: 0.9rem; }
+.fragment { margin: 0.5rem 0; padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; }
+.fragment.is-selected { border: 2px solid var(--accent); padding: calc(0.6rem - 1px) calc(0.75rem - 1px); }
+.fragment-head { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+.badge { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+.button-row.left { justify-content: flex-start; margin: 0.4rem 0; }
+.btn.small { padding: 0.4rem 0.9rem; font-size: 0.9rem; }
+.details { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--line); font-size: 0.92rem; }
+.details a, .note a { color: #8fb4ff; }
+.verbs { border: 1px solid var(--line); border-radius: 8px; margin: 0.75rem 0; padding: 0.25rem 0.75rem 0.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); column-gap: 0.75rem; }
+.verbs legend { padding: 0 0.25rem; }
+.verb { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+.verb input { width: 1.2rem; height: 1.2rem; }
+.feedback { margin-top: 0.75rem; }
+.feedback[data-tone] { padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-left-width: 6px; border-radius: 8px; }
+.feedback[data-tone='success'] { border-left-color: #6fcf97; }
+.feedback[data-tone='error'] { border-left-color: #eb8f5a; }
+.feedback[data-tone='info'] { border-left-color: #8fb4ff; }
+.celebrate { font-weight: 600; color: var(--accent); }
+.pathway[data-complete='true'] { border-color: #6fcf97; }
+.thesis[data-state='supported'] { border: 2px solid var(--accent); }
+.thesis-statement[hidden] { display: none; }
+@media (min-width: 900px) {
+  .loom-layout { grid-template-columns: 1.1fr 1fr; align-items: start; }
+  .loom-side { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
