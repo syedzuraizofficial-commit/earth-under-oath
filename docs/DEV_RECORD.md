@@ -238,3 +238,75 @@ errors, no requests to outside servers. Screenshots were looked at. This found o
 of the side panel on a short laptop screen), which was fixed.
 **Not checked:** a student's own inspection with `npm run dev`; real phones; Safari or Firefox; screen readers; full keyboard-only play
 by hand (focus is kept on the clicked button, which is tested, but nothing more); the science text by an expert.
+
+
+---
+
+## Task 4A – Babylon.js 3D technical spike (branch `feature/3d`)
+
+### What was built
+A small, working 3D test room to prove the technology before we invest in the real game. It is **not** the courtroom, a story scene or Loom gameplay.
+- A circular stone room with pillars and a glowing ceiling ring, a floating low-poly Earth on a dais with two turning rings, and one glowing crystal you can activate.
+- First-person movement (W A S D), mouse look with pointer lock, Esc releases the mouse, a prompt and "E" interaction.
+- A development readout (FPS, frame time, draw calls, visible triangles, canvas size) and a 15-second benchmark whose result can be copied.
+- The 3D engine is a separate lazy-loaded chunk. If WebGL is unavailable, a message and a way back appear. Leaving the room disposes everything.
+- Details and measurements: `docs/TASK4A_SPIKE_REPORT.md`. Screenshots: `docs/screenshots/`.
+- The 2D game is untouched (tag `prototype-2d-v1`, and the `main` branch was not changed).
+
+### Why
+The director wants a 3D game. Before building it we must know that it works in our tools, stays small, and can run on an older computer.
+
+### How it works (plain language)
+- **Pure logic vs drawing.** Walking maths (`movement.ts`), frame statistics and the benchmark have no Babylon code. They can be tested like arithmetic.
+  Babylon is only used to draw (`spikeWorld.ts`) and to point at things (`interaction.ts`).
+- **A frame** (about 60 times a second at best): read the keys and mouse, move the player, spin the Earth, point the camera, let Babylon draw,
+  check what the player is looking at, record how long it took.
+- **Pointer lock** hides the cursor and gives raw mouse movement, like in any first-person game. The browser, not our code, releases it on Esc.
+- **Lazy loading:** the 3D code is downloaded only when `#3d` is opened, so the title screen and 2D game stay small and fast.
+- **Render scale:** on a big screen we draw 1280 x 720 pixels and the browser stretches the picture, which is much cheaper for weak graphics cards.
+- **Interaction:** an invisible ray from the centre of the screen finds the first object it hits. If that object is registered as usable, the prompt appears.
+
+### Who did what
+| Item | Source |
+| --- | --- |
+| Decision to move to 3D, to use Babylon.js 9.35.0, the scope of this spike, the budgets and acceptance criteria | Director (ChatGPT) |
+| All Task 4A code, tests, measurements, documentation and the look of the test room | Written by Claude (AI) |
+| Student decisions in this task | None recorded. Nothing is claimed here |
+
+### Decisions Claude made that need approval (not student decisions)
+1. The test room opens through `#3d` in the address, not a button on the title screen (so the existing title screen and its tests stay unchanged).
+2. A small "extra load" mode (level 0, 1, 2) so a computer can be tested at the full budget, not only with the light room.
+3. The benchmark passes if 95% of frames reach 30 FPS, after ignoring the first second.
+4. The development readout is always visible in this spike. The real game should hide it unless a development switch is on.
+5. The crystal sits directly in front of the start position so the interaction is found immediately. It blocks the view of the Earth from there.
+
+### Student decisions (fill in yourself)
+- [ ] What should the first thing you see in the 3D courtroom be?
+- [ ] Is it better for the player to start facing the Earth, or facing something else?
+- [ ] Anything else you decided: _______
+
+### Student experiments (fill in yourself, only what you really did)
+- [ ] Ran the built game with `npm run preview`, opened `/#3d` and walked around.
+- [ ] Ran the benchmark (B) at level 0 and at level 2 on your own computer and pasted both reports into this file.
+- [ ] Changed `WALK_SPEED` in `src/game3d/movement.ts` and saw the difference.
+- [ ] Changed a colour in `src/game3d/spikeWorld.ts`.
+
+### Your computer's benchmark results (student to paste, not yet measured)
+Level 0: _______
+Level 2: _______
+
+### Interview prep: could you explain these in your own words?
+1. Why is the walking maths separate from the Babylon code?
+2. What is pointer lock, and who releases it when you press Esc?
+3. What does "lazy loading" mean and why do we use it for the 3D engine?
+4. What does the render scale do, and why does it help older computers?
+5. How does the benchmark decide PASS or FAIL?
+
+### Verification status
+**Automated (by Claude):** 194 tests (115 earlier + 79 new), type-check, production build, 0 vulnerabilities. The 3D code was deliberately broken 7 ways
+and the tests caught every break (this also found two weak tests and one real bug, all fixed).
+**Real browser (by Claude, headless Chromium, software rendering):** the 2D game still plays through; the 3D room starts, captures the mouse, walks, turns, stops at the
+wall, shows the prompt, activates the crystal, switches load levels, runs the benchmark, can be left and re-entered, caps the render size at 1280 x 720, and shows
+a helpful fallback when WebGL is off.
+**Not checked:** any frame rate on real hardware (the student must run the benchmark); the Esc key itself (the browser handles it and automation cannot press it,
+only the game's reaction to the release was checked); browsers other than Chromium; touch devices; screen readers.

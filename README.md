@@ -1,7 +1,7 @@
 # Earth Under Oath: The Case for a Living World
 
 A space-themed browser game. The Universe has filed a case against Earth, and you are Earth's defender.
-(Status: **Task 3 – first playable Causality Loom (Exhibit I prototype).** Functional, not final art. The current look is a temporary placeholder, not the final art direction.)
+(Status: **Task 4A – Babylon.js 3D technical spike** on the `feature/3d` branch. The 2D game from Tasks 1-3 is unchanged and still works. Functional, not final art. The current look is a temporary placeholder, not the final art direction.)
 
 ## Run it
 
@@ -24,6 +24,13 @@ Run `npm run dev`, open the address it prints, press **Begin the Case**, then **
 Inspect evidence cards, select a **From** and a **To** fragment, choose a relationship word, and press **Test connection**.
 Complete all three pathways to support the central case. Progress is kept while the page stays open, but is not saved yet.
 
+## Try the 3D test room (Task 4A spike)
+
+Run `npm run build`, then `npm run preview`, and open the address it prints with `/#3d` on the end (the built version is the fairer speed test).
+Click the picture to capture the mouse. W A S D move, the mouse looks, **E** (or click) activates the glowing crystal, **Esc** releases the mouse.
+**F3** hides the stats, **L** adds extra test objects (levels 0, 1, 2), **B** runs a 15-second benchmark you can copy and paste.
+If the browser cannot run WebGL, a message explains why and offers the 2D game. See `docs/TASK4A_SPIKE_REPORT.md`.
+
 ## Folder map
 
 | Folder | Purpose |
@@ -32,6 +39,7 @@ Complete all three pathways to support the central case. Progress is kept while 
 | `src/ui` | Screens: title, placeholder courtroom, and the playable Loom (`loom.ts`) |
 | `src/data` | Game content as plain data. `exhibit1.ts` holds Exhibit I (pathways, evidence, rules, sources) |
 | `src/loom` | Causality Loom logic with no screen code: `types.ts`, `validate.ts` (is this connection right?), `progress.ts` (pathway and thesis completion), `interaction.ts` (what the player does: select, choose a verb, test) |
+| `src/game3d` | The 3D test room (Babylon.js). Loaded only when `#3d` is opened. `movement.ts`, `frameStats.ts`, `benchmark.ts` have no engine code and are fully unit-tested |
 | `src/exhibits`, `courtroom`, `verdict`, `audio` | Empty on purpose. Reserved for later tasks |
 | `tests` | Automatic tests (development only, not shipped to players) |
 | `docs/DEV_RECORD.md` | The student development record |
@@ -53,5 +61,6 @@ thesis is supported only when all three pathways are complete. No rule links two
 
 ## Rules this project follows
 
-- No runtime dependencies, no network requests, no AI API, no paid services ($0).
+- One runtime dependency, approved by the director: `@babylonjs/core` (free, Apache-2.0), pinned to exactly 9.35.0. No network requests, no AI API, no paid services ($0).
 - Dev-only tools: Vite, TypeScript, Vitest, jsdom.
+- Recovering the 2D prototype: `git checkout prototype-2d-v1` (the accepted Task 3 state).

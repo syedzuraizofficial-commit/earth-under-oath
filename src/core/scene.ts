@@ -10,7 +10,7 @@ import type { LoomProgress } from '../loom/types';
 import { createProgress } from '../loom/progress';
 import type { SaveStore } from './save';
 
-export type SceneId = 'title' | 'game' | 'loom';
+export type SceneId = 'title' | 'game' | 'loom' | 'spike3d';
 
 /**
  * Things remembered while the page stays open, shared between scenes.

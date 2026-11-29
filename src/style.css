@@ -102,3 +102,24 @@ h2:focus { outline: none; }
   .loom-layout { grid-template-columns: 1.1fr 1fr; align-items: start; }
   .loom-side { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
 }
+
+/* ---- 3D test room (Task 4A spike): development overlay, NOT final art ---- */
+.spike3d, .game3d { position: fixed; inset: 0; background: #05070f; }
+.g3d-canvas { display: block; width: 100%; height: 100%; outline: none; cursor: pointer; }
+.g3d-crosshair { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; transform: translate(-50%, -50%); pointer-events: none; }
+.g3d-crosshair::before, .g3d-crosshair::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.85); }
+.g3d-crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; }
+.g3d-crosshair::after { left: 0; top: 6px; width: 14px; height: 2px; }
+.g3d-topleft { position: absolute; left: 0.75rem; top: 0.75rem; max-width: min(34rem, 60vw); display: grid; gap: 0.4rem; justify-items: start; }
+.g3d-banner, .g3d-hint, .g3d-prompt, .g3d-message, .g3d-benchmark-note, .g3d-loading { margin: 0; padding: 0.3rem 0.6rem; background: rgba(5, 7, 15, 0.75); border-radius: 6px; font-size: 0.9rem; }
+.g3d-hint { color: var(--muted); font-size: 0.8rem; }
+.g3d-prompt { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 1.05rem; border: 1px solid var(--accent); }
+.g3d-message { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); }
+.g3d-benchmark-note { position: absolute; left: 50%; top: 0.75rem; transform: translateX(-50%); border: 1px solid #8fb4ff; }
+.g3d-readout { position: absolute; right: 0.75rem; top: 0.75rem; margin: 0; padding: 0.5rem 0.7rem; max-width: 46vw; overflow: hidden; background: rgba(5, 7, 15, 0.8); border: 1px solid var(--line); border-radius: 6px; font: 0.78rem/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+.g3d-readout[hidden], .g3d-prompt[hidden], .g3d-message[hidden], .g3d-benchmark-note[hidden], .g3d-reportbox[hidden] { display: none; }
+.g3d-reportbox { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(44rem, 92vw); padding: 0.75rem 1rem; background: rgba(14, 20, 40, 0.96); border: 1px solid var(--accent); border-radius: 10px; }
+.g3d-reportbox h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.g3d-report { width: 100%; font: 0.8rem/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: #05070f; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem; }
+.g3d-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+@media (max-width: 700px) { .g3d-readout { max-width: 92vw; top: auto; bottom: 0.75rem; right: 0.75rem; font-size: 0.7rem; } }
