@@ -22,7 +22,7 @@ import { CreateTorus } from '@babylonjs/core/Meshes/Builders/torusBuilder';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { Scene } from '@babylonjs/core/scene';
 import { earthColorAt } from './earthColor';
-import { EYE_HEIGHT, type PlayerPose, type RoomBounds } from './movement';
+import { EYE_HEIGHT, type PlayerPose, type PositionConstraint, type RoomBounds } from './movement';
 
 export const ROOM_RADIUS = 10;
 const WALL_HEIGHT = 7;
@@ -37,6 +37,9 @@ export const LOAD_MESH_COUNTS = [0, 40, 80];
 export const LOAD_LEVELS = LOAD_MESH_COUNTS.length;
 
 export interface SpikeWorld {
+  readonly kind: 'spike';
+  readonly startPose: PlayerPose;
+  readonly constraint: RoomBounds | PositionConstraint;
   scene: Scene;
   camera: FreeCamera;
   earth: Mesh;
@@ -220,6 +223,9 @@ export function createSpikeWorld(engine: AbstractEngine, initialLoadLevel = 0): 
   setLoadLevel(initialLoadLevel);
 
   return {
+    kind: 'spike',
+    startPose: START_POSE,
+    constraint: ROOM_BOUNDS,
     scene,
     camera,
     earth,

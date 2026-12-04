@@ -1,12 +1,13 @@
-// Entry point of the 3D test room. This file (and everything it imports from Babylon) is loaded LAZILY,
-// as its own chunk, only when the player opens the 3D room. The title screen and the 2D game never download it.
+// Entry point of the 3D game. This file (and everything it imports from Babylon) is loaded LAZILY, as its own chunk,
+// only when the player opens the 3D game. The title screen and the 2D game never download it.
 //
-// How a frame works:
-//   1. read the keyboard/mouse state and move the player (or follow the benchmark script),
-//   2. animate the Earth and rings,
-//   3. point the camera, check what the player is looking at,
-//   4. let Babylon draw the scene,
-//   5. record the frame time and update the on-screen numbers.
+// It can run two worlds: the "tribunal" (the real courtroom) and the "spike" (the plain Task 4A test room, kept for
+// comparing benchmarks). How a frame works:
+//   1. work out where the camera is (the opening story, the benchmark script, or the player's walking),
+//   2. animate the world,
+//   3. let Babylon draw the scene,
+//   4. work out what the player is looking at,
+//   5. record the frame time and update the on-screen text.
 
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { Engine } from '@babylonjs/core/Engines/engine';
@@ -14,14 +15,24 @@ import { SceneInstrumentation } from '@babylonjs/core/Instrumentation/sceneInstr
 import { Benchmark, benchmarkPose, formatReport, type BenchmarkResult } from './benchmark';
 import { FrameStats } from './frameStats';
 import { InteractionSystem } from './interaction';
-import { EYE_HEIGHT, type PlayerPose } from './movement';
+import { EYE_HEIGHT, type PlayerPose, type RoomBounds } from './movement';
 import { createOverlay } from './overlay';
 import { FirstPersonController } from './player';
 import { LOW_PRESET, renderScaleForTarget, type QualityPreset } from './quality';
-import { LOAD_LEVELS, ROOM_BOUNDS, START_POSE, createSpikeWorld, measureStaticBudget } from './spikeWorld';
+import { LOAD_LEVELS, ROOM_BOUNDS, createSpikeWorld, measureStaticBudget } from './spikeWorld';
+import { countDrawBatches } from './tribunal/build';
+import { TribunalDirector, type DirectorFrame } from './tribunal/director';
+import { BENCHMARK_PATH } from './tribunal/layout';
+import { inspectableDef, type InspectableId } from './tribunal/state';
+import { ARBITER_NAME, DIALOGUE_HINT, START_BUTTON, START_HINT, SUBTITLE, TITLE } from './tribunal/text';
+import { TRIBUNAL_LOAD_LEVELS, createTribunalWorld } from './tribunal/world';
+
+export type WorldKind = 'tribunal' | 'spike';
 
 export interface Game3DOptions {
   onExit?: (() => void) | undefined;
+  /** Which world to run. The default is the Task 4A test room. */
+  world?: WorldKind | undefined;
   /** Start with extra scene load (0, 1 or 2). */
   loadLevel?: number | undefined;
   preset?: QualityPreset | undefined;
@@ -29,6 +40,8 @@ export interface Game3DOptions {
   engineFactory?: ((canvas: HTMLCanvasElement) => AbstractEngine) | undefined;
   /** Tests can turn off the automatic render loop and call advanceFrame themselves. */
   autoRun?: boolean | undefined;
+  /** Force "reduced motion" on or off (the default follows the browser setting). */
+  reducedMotion?: boolean | undefined;
 }
 
 export interface Game3DDebugInfo {
@@ -39,6 +52,16 @@ export interface Game3DDebugInfo {
   loadLevel: number;
   benchmarkRunning: boolean;
   disposed: boolean;
+  /** Courtroom only: what the director is doing. */
+  tribunal: {
+    phase: string;
+    lineIndex: number | null;
+    inspected: InspectableId[];
+    objective: string | null;
+    light: number;
+    fade: number;
+    speaking: boolean;
+  } | null;
 }
 
 export interface Game3DHandle {
@@ -55,6 +78,7 @@ function defaultEngineFactory(canvas: HTMLCanvasElement): AbstractEngine {
 }
 
 const degrees = (radians: number) => Math.round((radians * 180) / Math.PI);
+const browserPrefersReducedMotion = () => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function startGame3D(container: HTMLElement, options: Game3DOptions = {}): Game3DHandle {
   container.replaceChildren();
@@ -70,7 +94,13 @@ export function startGame3D(container: HTMLElement, options: Game3DOptions = {})
     throw error;
   }
 
-  const world = createSpikeWorld(engine, options.loadLevel ?? 0);
+  const world = options.world === 'tribunal' ? createTribunalWorld(engine, options.loadLevel ?? 0) : createSpikeWorld(engine, options.loadLevel ?? 0);
+  const spike = world.kind === 'spike' ? world : null;
+  const tribunal = world.kind === 'tribunal' ? world : null;
+  const director = tribunal ? new TribunalDirector({ reducedMotion: options.reducedMotion ?? browserPrefersReducedMotion() }) : null;
+  const loadLevels = tribunal ? TRIBUNAL_LOAD_LEVELS : LOAD_LEVELS;
+  const benchmarkPath: RoomBounds = tribunal ? BENCHMARK_PATH : ROOM_BOUNDS;
+
   const interaction = new InteractionSystem();
   const instrumentation = new SceneInstrumentation(world.scene);
   const benchmark = new Benchmark();
@@ -81,30 +111,76 @@ export function startGame3D(container: HTMLElement, options: Game3DOptions = {})
   let disposed = false;
   let lastReportText: string | null = null;
   let lastReadoutAt = -Infinity;
+  let lastFrame: DirectorFrame | null = null;
+  let notice: string | null = null; // short messages of our own (courtroom): "mouse not captured", "load level 1"
+  let noticeTime = 0;
 
-  // The one thing in the room you can activate.
-  interaction.register(world.beacon, {
-    id: 'beacon',
-    prompt: 'Press E: activate the beacon',
-    activate() {
-      activations += 1;
-      const on = activations % 2 === 1;
-      world.beaconMaterial.emissiveColor.set(on ? 1 : 0.2, on ? 0.8 : 0.5, on ? 0.3 : 0.9);
-      return `Beacon ${on ? 'on' : 'off'} (activated ${activations} time${activations === 1 ? '' : 's'})`;
-    },
-  });
+  /** Show a short message. In the courtroom it shares the screen with the inspection notes, so it is timed here. */
+  function say(text: string, seconds = 4): void {
+    if (director) {
+      notice = text;
+      noticeTime = seconds;
+    } else {
+      overlay.setMessage(text);
+    }
+  }
+
+  // ---- what can be looked at and activated ----
+  if (spike) {
+    interaction.register(spike.beacon, {
+      id: 'beacon',
+      prompt: 'Press E: activate the beacon',
+      activate() {
+        activations += 1;
+        const on = activations % 2 === 1;
+        spike.beaconMaterial.emissiveColor.set(on ? 1 : 0.2, on ? 0.8 : 0.5, on ? 0.3 : 0.9);
+        return `Beacon ${on ? 'on' : 'off'} (activated ${activations} time${activations === 1 ? '' : 's'})`;
+      },
+    });
+  }
+  if (tribunal && director) {
+    for (const { mesh, id } of tribunal.interactables) {
+      const def = inspectableDef(id);
+      interaction.register(mesh, {
+        id,
+        prompt: def.prompt,
+        reach: def.reach,
+        activate() {
+          activations += 1;
+          director.inspect(id); // the director keeps the note on screen for a few seconds
+        },
+      });
+    }
+  }
+
+  function handleInteract(): void {
+    if (director && director.getPhase() !== 'play') {
+      director.advance(); // during the opening, E / click means "continue"
+      return;
+    }
+    const message = interaction.activate();
+    if (message) overlay.setMessage(message);
+  }
 
   const controller = new FirstPersonController({
     canvas,
-    bounds: ROOM_BOUNDS,
-    startPose: START_POSE,
+    bounds: world.constraint,
+    startPose: world.startPose,
     onLockChange: (locked) => overlay.setLocked(locked),
-    onLockError: () => overlay.setMessage('The browser did not allow mouse capture. Click the picture again.'),
-    onInteract: () => {
-      const message = interaction.activate();
-      if (message) overlay.setMessage(message);
-    },
+    onLockError: () => say('The browser did not allow mouse capture. Click the picture again.'),
+    onInteract: handleInteract,
   });
+
+  // ---- the courtroom starts with a title card; the click that starts it also captures the mouse ----
+  if (director) {
+    overlay.setDevVisible(false); // the stats are for developers: F3 shows them
+    controller.setEnabled(false);
+    overlay.showStartCard({ title: TITLE, subtitle: SUBTITLE, button: START_BUTTON, hint: START_HINT }, () => {
+      overlay.hideStartCard();
+      director.begin();
+      controller.requestLock();
+    });
+  }
 
   function glInfo(): string {
     try {
@@ -133,13 +209,14 @@ export function startGame3D(container: HTMLElement, options: Game3DOptions = {})
     const scale = renderScaleForTarget(canvas.clientWidth, canvas.clientHeight, preset);
     const pose = controller.pose;
     return [
-      `Babylon ${Engine.Version} · ${preset.name} preset`,
+      `Babylon ${Engine.Version} · ${preset.name} preset · ${world.kind}`,
       `FPS ${fps}   frame ${frame}`,
       `Draw calls ${drawCalls}   Visible triangles ${triangles.toLocaleString('en-US')}`,
       `Canvas ${engine.getRenderWidth()} x ${engine.getRenderHeight()} (screen ${canvas.clientWidth} x ${canvas.clientHeight}, scale ${scale.toFixed(2)})`,
-      `Scene total: ${budget.meshes} meshes, ${budget.materials} materials, ${Math.round(budget.triangles).toLocaleString('en-US')} triangles`,
-      `Extra load level ${world.loadLevel()} of ${LOAD_LEVELS - 1}`,
+      `Scene total: ${budget.meshes} meshes, ${budget.materials} materials, ${Math.round(budget.triangles).toLocaleString('en-US')} triangles, up to ${countDrawBatches(world.scene)} draw batches`,
+      `Extra load level ${world.loadLevel()} of ${loadLevels - 1}`,
       `Position x ${pose.x.toFixed(1)}  z ${pose.z.toFixed(1)}  yaw ${degrees(pose.yaw)}°  pitch ${degrees(pose.pitch)}°`,
+      ...(director ? [`Story phase: ${director.getPhase()}`] : []),
       `Looking at: ${interaction.target()?.id ?? 'nothing'}`,
       `Mouse: ${controller.isLocked() ? 'captured' : 'free'}`,
       `Graphics: ${glInfo()}`,
@@ -152,7 +229,7 @@ export function startGame3D(container: HTMLElement, options: Game3DOptions = {})
       renderer: glInfo(),
       userAgent: navigator.userAgent,
       resolution: `${engine.getRenderWidth()} x ${engine.getRenderHeight()}`,
-      preset: preset.name,
+      preset: `${preset.name} (${world.kind})`,
       loadLevel: world.loadLevel(),
       dateIso: new Date().toISOString(),
     });
@@ -161,22 +238,49 @@ export function startGame3D(container: HTMLElement, options: Game3DOptions = {})
     controller.releaseLock(); // so the player can use the mouse to copy the text
   }
 
+  function applyDirector(dt: number): DirectorFrame | null {
+    if (!director || !tribunal) return null;
+    const before = director.getPhase();
+    const f = director.update(dt);
+    if (before !== 'play' && f.phase === 'play') controller.setPose({ ...tribunal.startPose }); // hand the camera to the player
+    controller.setEnabled(f.playerControl && !benchmark.isRunning());
+    tribunal.setLightLevel(f.light);
+    tribunal.setArbiterSpeaking(f.arbiterSpeaking);
+    overlay.setFade(f.fade);
+    overlay.setDialogue(f.dialogue ? { speaker: ARBITER_NAME, text: f.dialogue.shownText, hint: DIALOGUE_HINT } : null);
+    overlay.setObjective(f.objective);
+    if (noticeTime > 0) {
+      noticeTime -= dt;
+      if (noticeTime <= 0) notice = null;
+    }
+    overlay.setMessage(notice ?? f.caption);
+    return f;
+  }
+
   function frame(deltaMs: number): void {
     if (disposed) return;
     const dt = Math.min(deltaMs / 1000, 0.1);
 
-    if (benchmark.isRunning()) controller.setPose(benchmarkPose(benchmark.time(), ROOM_BOUNDS));
-    else controller.update(dt);
+    lastFrame = applyDirector(dt);
+    if (benchmark.isRunning()) controller.setPose(benchmarkPose(benchmark.time(), benchmarkPath));
+    else controller.update(dt); // does nothing unless the mouse is captured and the player is in control
 
     world.update(dt);
-    const pose = controller.pose;
-    world.camera.position.set(pose.x, EYE_HEIGHT, pose.z);
-    world.camera.rotation.set(pose.pitch, pose.yaw, 0);
+    const shot = lastFrame?.shot;
+    if (shot) {
+      world.camera.position.set(shot.x, shot.y, shot.z);
+      world.camera.rotation.set(shot.pitch, shot.yaw, 0);
+    } else {
+      const pose = controller.pose;
+      world.camera.position.set(pose.x, EYE_HEIGHT, pose.z);
+      world.camera.rotation.set(pose.pitch, pose.yaw, 0);
+    }
 
     world.scene.render();
 
     // Check what the player is looking at AFTER drawing, so the camera and meshes are up to date for this frame.
-    const target = interaction.update(world.scene, world.camera);
+    const inPlay = !director || director.getPhase() === 'play';
+    const target = inPlay ? interaction.update(world.scene, world.camera) : (interaction.clear(), null);
     overlay.setPrompt(target?.prompt ?? null);
 
     recentFrames.push(deltaMs);
@@ -193,9 +297,13 @@ export function startGame3D(container: HTMLElement, options: Game3DOptions = {})
     }
   }
 
-  // Developer shortcuts.
+  // Keyboard shortcuts that work whether or not the mouse is captured.
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
+    if (director && director.getPhase() === 'opening') {
+      if (e.code === 'Enter') director.skip(); // skip the whole opening
+      else if (e.code === 'Space' || (e.code === 'KeyE' && !controller.isLocked())) director.advance(); // (when captured, E is handled by the controller)
+    }
     if (e.code === 'F3') {
       e.preventDefault();
       overlay.toggleReadout();
@@ -204,12 +312,16 @@ export function startGame3D(container: HTMLElement, options: Game3DOptions = {})
         benchmark.stop();
         overlay.setBenchmarkNote(null);
       } else {
+        if (director) {
+          director.skipToPlay(); // always measure the finished room at full light, never the title card
+          overlay.hideStartCard();
+        }
         overlay.showReport(null);
         benchmark.start();
       }
     } else if (e.code === 'KeyL') {
-      world.setLoadLevel((world.loadLevel() + 1) % LOAD_LEVELS);
-      overlay.setMessage(`Extra scene load level ${world.loadLevel()} of ${LOAD_LEVELS - 1}`);
+      world.setLoadLevel((world.loadLevel() + 1) % loadLevels);
+      say(`Extra scene load level ${world.loadLevel()} of ${loadLevels - 1}`);
     }
   }, { signal: listeners.signal });
 
@@ -226,6 +338,9 @@ export function startGame3D(container: HTMLElement, options: Game3DOptions = {})
       loadLevel: world.loadLevel(),
       benchmarkRunning: benchmark.isRunning(),
       disposed,
+      tribunal: director
+        ? { ...director.debug(), light: lastFrame?.light ?? 0, fade: lastFrame?.fade ?? 0, speaking: lastFrame?.arbiterSpeaking ?? false }
+        : null,
     }),
     dispose(): void {
       if (disposed) return; // safe to call twice

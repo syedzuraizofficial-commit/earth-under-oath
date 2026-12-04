@@ -28,6 +28,9 @@ export interface RoomBounds {
   outerRadius: number;
 }
 
+/** Any function that turns a wanted position into an allowed position (see collision.ts). */
+export type PositionConstraint = (x: number, z: number) => { x: number; z: number };
+
 export function keepInBounds(x: number, z: number, bounds: RoomBounds): { x: number; z: number } {
   const distance = Math.hypot(x, z);
   if (distance > bounds.outerRadius) {
@@ -57,9 +60,10 @@ export function stepPlayer(
   pose: PlayerPose,
   input: MoveInput,
   dt: number,
-  bounds: RoomBounds,
+  bounds: RoomBounds | PositionConstraint,
   speed: number = WALK_SPEED,
 ): PlayerPose {
+  const constrain: PositionConstraint = typeof bounds === 'function' ? bounds : (x, z) => keepInBounds(x, z, bounds);
   let forward = input.forward;
   let strafe = input.strafe;
   const length = Math.hypot(forward, strafe);
@@ -71,10 +75,9 @@ export function stepPlayer(
   const sin = Math.sin(pose.yaw);
   const cos = Math.cos(pose.yaw);
   const distance = speed * dt;
-  const moved = keepInBounds(
+  const moved = constrain(
     pose.x + (sin * forward + cos * strafe) * distance,
     pose.z + (cos * forward - sin * strafe) * distance,
-    bounds,
   );
   return { ...pose, x: moved.x, z: moved.z };
 }

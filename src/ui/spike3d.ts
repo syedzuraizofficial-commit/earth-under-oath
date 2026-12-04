@@ -16,6 +16,11 @@ export type Game3DLoader = () => Promise<Game3DModule>;
 
 const defaultLoader: Game3DLoader = () => import('../game3d/start');
 
+/** "#3d" opens the courtroom (the real game); "#spike" opens the plain Task 4A test room used to compare benchmarks. */
+function readWorld(): 'tribunal' | 'spike' {
+  return window.location.hash === '#spike' ? 'spike' : 'tribunal';
+}
+
 function readLoadLevel(): number | undefined {
   const value = Number(new URLSearchParams(window.location.search).get('load'));
   return Number.isInteger(value) && value >= 0 && value <= 2 ? value : undefined;
@@ -71,7 +76,7 @@ export function createSpike3DScene(
       loader()
         .then((module) => {
           if (cancelled) return; // the player left while the engine was downloading
-          handle = module.startGame3D(container, { onExit: leave, loadLevel: readLoadLevel() });
+          handle = module.startGame3D(container, { onExit: leave, loadLevel: readLoadLevel(), world: readWorld() });
         })
         .catch((error: unknown) => {
           if (cancelled) return;

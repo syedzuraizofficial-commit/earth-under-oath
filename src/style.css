@@ -123,3 +123,30 @@ h2:focus { outline: none; }
 .g3d-report { width: 100%; font: 0.8rem/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: #05070f; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem; }
 .g3d-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 @media (max-width: 700px) { .g3d-readout { max-width: 92vw; top: auto; bottom: 0.75rem; right: 0.75rem; font-size: 0.7rem; } }
+
+/* ---- The Tribunal of Measures (Task 4B): the six-colour palette ---- */
+.game3d {
+  --ink: #0b0f19;
+  --copper: #b87333;
+  --patina: #2a7b6c;
+  --parchment: #f4eedc;
+  --blue: #1d3557;
+  --green: #2d6a4f;
+}
+.g3d-fade { position: absolute; inset: 0; background: var(--ink); pointer-events: none; transition: opacity 0.25s linear; }
+.g3d-objective { position: absolute; left: 50%; top: 0.75rem; transform: translateX(-50%); margin: 0; padding: 0.35rem 0.9rem; max-width: min(36rem, 80vw); text-align: center; font-size: 0.95rem; color: var(--parchment); background: rgba(11, 15, 25, 0.78); border: 1px solid var(--copper); border-radius: 6px; }
+.g3d-objective[hidden] { display: none; }
+.g3d-benchmark-note { top: 3.6rem; }
+.g3d-message { max-width: min(46rem, 90vw); text-align: center; font-size: 1.05rem; line-height: 1.45; padding: 0.55rem 0.9rem; color: var(--parchment); border: 1px solid var(--copper); }
+.g3d-dialogue { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: min(46rem, 92vw); padding: 0.8rem 1.2rem; background: rgba(11, 15, 25, 0.88); border: 1px solid var(--copper); border-left: 6px solid var(--patina); border-radius: 8px; }
+.g3d-dialogue[hidden] { display: none; }
+.g3d-speaker { margin: 0 0 0.3rem; font-size: 0.78rem; letter-spacing: 0.2em; color: var(--copper); }
+.g3d-dialogue-text { margin: 0; min-height: 3.2em; font-size: 1.25rem; line-height: 1.45; color: var(--parchment); }
+.g3d-dialogue-hint { margin: 0.4rem 0 0; font-size: 0.8rem; color: #9aa6c7; text-align: right; }
+.g3d-startcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; padding: 1.5rem; text-align: center; background: rgba(11, 15, 25, 0.84); }
+.g3d-startcard[hidden] { display: none; }
+.g3d-card-title { margin: 0; font-size: clamp(2rem, 7vw, 3.8rem); letter-spacing: 0.18em; font-weight: 600; color: var(--copper); }
+.g3d-card-subtitle { margin: 0 0 1.2rem; font-size: clamp(1rem, 2.6vw, 1.35rem); letter-spacing: 0.12em; color: var(--parchment); }
+.g3d-startcard .g3d-card-button { background: var(--copper); border-color: var(--copper); color: var(--ink); font-size: 1.1rem; padding: 0.8rem 2rem; }
+.g3d-card-hint { margin: 1rem 0 0; max-width: 28rem; font-size: 0.85rem; color: #9aa6c7; }
+@media (prefers-reduced-motion: reduce) { .g3d-fade { transition: none; } }

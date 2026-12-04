@@ -310,3 +310,85 @@ wall, shows the prompt, activates the crystal, switches load levels, runs the be
 a helpful fallback when WebGL is off.
 **Not checked:** any frame rate on real hardware (the student must run the benchmark); the Esc key itself (the browser handles it and automation cannot press it,
 only the game's reaction to the release was checked); browsers other than Chromium; touch devices; screen readers.
+
+
+---
+
+## Task 4B – The Tribunal of Measures (branch `feature/3d`)
+
+### What was built
+The first recognisable version of the real game: a 3D courtroom you can walk around, with a short skippable opening where the Arbiter reads Earth's indictment.
+- A title card, then the opening (about 27 seconds on its own; E / Space / click continue it, Enter skips it).
+- A circular chamber with a tall dome and monumental ceiling, twelve dark basalt pillars, a raised platform with a Causality Loom table, a floating Earth,
+  the Arbiter (a colossal non-human measuring instrument), and three sealed archive doors. The Core Vault (Door I) is visibly the available one.
+- First-person walking and looking, collision, E to inspect the Earth, the Loom, the Arbiter and the three doors, an objective in the corner, and Esc to free the mouse.
+- Details, numbers and screenshots: `docs/TASK4B_REPORT.md` and `docs/screenshots/`.
+- The 2D game is untouched (tag `prototype-2d-v1`). `#3d` now opens the courtroom; `#spike` opens the plain Task 4A test room.
+
+### Why
+The director wants judges to feel they entered another world, not a worksheet. This is the first step: a place worth exploring and a story beat that explains why you are there.
+
+### How it works (plain language)
+- **Where things are** (`layout.ts`): all positions are numbers in one file. Tests check things like "the Earth is not hidden behind anything" and "every door can be reached".
+- **What the player reads** (`text.ts`): every word of the opening, notes, prompts and objectives is in this one file, so it is easy to change.
+- **The director** (`director.ts`): decides what phase the story is in (title card, opening, hand-over, playing), what the Arbiter says, where the camera glides,
+  how bright the room is, what the objective is. It has no Babylon code, so it is tested like arithmetic.
+- **Collision** (`collision.ts`): the floor is a circle with round obstacles. If you walk into one, you are pushed to its edge and slide along it.
+- **Shapes** (`chamber.ts`, `centerpiece.ts`, `doors.ts`, `arbiter.ts`): everything is built from simple shapes (cylinders, boxes, rings, spheres). Repeated parts such as the
+  pillars are copies of one shape, which are drawn in one go. This is how it stays fast on older computers.
+- **Colours** (`palette.ts`): the six palette colours. Every colour in the room comes from these or a darker/lighter shade of them.
+- **Why a title card:** browsers only let a page capture the mouse after a click, so the click on "Enter the Tribunal" does that and starts the story.
+
+### Who did what
+| Item | Source |
+| --- | --- |
+| The direction: courtroom elements, the Arbiter of Measures, the Last Cartographer, the central question, the six colours, the 10-minute judging window, the acceptance criteria | Director (ChatGPT), using Gemini's provisional creative direction |
+| All code, tests, measurements and documentation | Written by Claude (AI) |
+| The courtroom's layout and look: where things stand, the Arbiter's design (eye, rings, dividers), the door emblems, the Loom table, the camera moves and lighting | Designed by Claude from the director's brief |
+| **Every word on screen** (the five opening lines, the notes, prompts and objectives) | **Written by Claude, provisionally.** The student and Gemini should rewrite them |
+| Student decisions in this task | None recorded. Nothing is claimed here |
+
+### Decisions Claude made that need approval (not student decisions)
+1. The Earth floats above the Loom table on one platform in the centre, with the Arbiter hanging above it. (The Earth stays unobstructed, and the Arbiter clears it by about 5 degrees.)
+2. A taller dome (peak 19 m) so the Arbiter can be a true colossus (about 36 degrees across) and still fit.
+3. The three doors stand at compass angles 300, 0 and 60 degrees, so all three can be seen from the entrance. Core Vault on the left, First Breath in the middle, Ocean's Secret on the right.
+4. The opening is five lines (about 27 s), advances by itself, and can be skipped. The camera visits the Earth, the Arbiter, then the Core Vault door.
+5. The Earth must be approached to inspect it (6.5 m). The Arbiter can be inspected from anywhere, through a large invisible target.
+6. The objective sequence: inspect the Earth, then examine the three doors (0 of 3), then go to Door I.
+7. The Core Vault note includes "[Prototype: this vault opens in the next build.]". Remove it when the vault exists.
+8. The Loom table can be inspected but has no mechanic yet.
+9. The developer stats are hidden unless F3 is pressed. The extra-load test levels are 0, 20 and 40 spheres, which brings the scene up to the budget ceiling at level 2.
+10. The word "Cartographer" is used once in the Arbiter's speech; "The Last Cartographer" is not yet shown to the player.
+
+### Student decisions (fill in yourself)
+- [ ] How should the Arbiter sound: cold, curious, weary, fair? Rewrite its five opening lines in your own words in `src/game3d/tribunal/text.ts`.
+- [ ] Who is the Cartographer, and does the player ever see themselves or hear their name?
+- [ ] What should the Loom table look like, and what should it feel like to use?
+- [ ] Do the three doors look the way you imagined? Which emblem would you change?
+- [ ] Anything else you decided: _______
+
+### Student experiments (fill in yourself, only what you really did)
+- [ ] Played the courtroom from the title card to the end of the opening, and then explored.
+- [ ] Changed one line in `text.ts` and saw it appear in the opening.
+- [ ] Changed a colour in `palette.ts` and saw the room change.
+- [ ] Moved the Earth up or down in `layout.ts` (`EARTH_CENTER`), ran `npm test`, and read which tests failed and why.
+- [ ] Ran the benchmark on your own computer and pasted the reports below.
+
+### Your computer's benchmark results for the courtroom (student to paste, not yet measured)
+Level 0 (the real scene): _______
+Level 2 (the stress test): _______
+
+### Interview prep: could you explain these in your own words?
+1. Why does every word the player reads live in one file (`text.ts`)? What would you change first?
+2. What does the director do, and why does it contain no Babylon code?
+3. How does collision work? What happens when you walk into a pillar?
+4. Why does the game start with a title card instead of starting straight away?
+5. Why does the courtroom stay fast? Name two things we did.
+6. Why are the pillars "copies" of one shape?
+
+### Verification status
+**Automated (by Claude):** 321 tests (194 earlier + 127 new), type-check, production build, 0 vulnerabilities. The courtroom was deliberately broken 10 ways and every break made tests fail
+(this found one real bug and one test gap, both fixed).
+**Real browser (by Claude, headless Chromium, software rendering):** the whole flow from the title card through the opening (typing, E, Enter, auto-play), walking, collision,
+inspecting the Earth, the Arbiter and two doors, load levels, the benchmark, and the WebGL-off fallback. No page errors. The 2D game still plays through.
+**Not checked:** frame rate on real hardware (the student must run the benchmark); the Esc key itself; browsers other than Chromium; touch devices; screen readers.

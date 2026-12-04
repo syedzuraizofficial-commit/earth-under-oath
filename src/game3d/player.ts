@@ -4,11 +4,11 @@
 // Pointer lock = the browser hides the mouse cursor and reports raw mouse movement, which is how first-person games work.
 // The browser (not us) releases the lock when the player presses Escape: we just react to the "pointerlockchange" event.
 
-import { applyLook, stepPlayer, type MoveInput, type PlayerPose, type RoomBounds } from './movement';
+import { applyLook, stepPlayer, type MoveInput, type PlayerPose, type PositionConstraint, type RoomBounds } from './movement';
 
 export interface ControllerOptions {
   canvas: HTMLElement;
-  bounds: RoomBounds;
+  bounds: RoomBounds | PositionConstraint;
   startPose: PlayerPose;
   onLockChange?: ((locked: boolean) => void) | undefined;
   onLockError?: (() => void) | undefined;
@@ -25,6 +25,7 @@ const MOVEMENT_KEYS = [...FORWARD_KEYS, ...BACK_KEYS, ...LEFT_KEYS, ...RIGHT_KEY
 export class FirstPersonController {
   pose: PlayerPose;
   private locked = false;
+  private enabled = true;
   private readonly keys = new Set<string>();
   /** Aborting this one object removes every listener we added (see dispose). */
   private readonly listeners = new AbortController();
@@ -45,7 +46,7 @@ export class FirstPersonController {
     document.addEventListener('pointerlockerror', () => options.onLockError?.(), { signal });
 
     document.addEventListener('mousemove', (e) => {
-      if (this.locked) this.pose = applyLook(this.pose, e.movementX, e.movementY);
+      if (this.locked && this.enabled) this.pose = applyLook(this.pose, e.movementX, e.movementY);
     }, { signal });
 
     window.addEventListener('keydown', (e) => {
@@ -79,9 +80,15 @@ export class FirstPersonController {
     this.pose = pose;
   }
 
+  /** When disabled (for example during the opening story) the player cannot walk or turn the view. */
+  setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    if (!enabled) this.keys.clear();
+  }
+
   /** Move according to the keys currently held. Does nothing unless the mouse is captured. */
   update(dt: number): void {
-    if (!this.locked) return;
+    if (!this.locked || !this.enabled) return;
     const down = (codes: string[]) => (codes.some((c) => this.keys.has(c)) ? 1 : 0);
     const input: MoveInput = {
       forward: down(FORWARD_KEYS) - down(BACK_KEYS),

@@ -5,12 +5,15 @@ import '@babylonjs/core/Culling/ray'; // adds scene.pickWithRay (a side-effect i
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
 import type { Scene } from '@babylonjs/core/scene';
 
-export const REACH = 2.5; // metres
+export const REACH = 2.5; // metres: how close you must be, unless a thing says otherwise
+const LONGEST_RAY = 60; // the invisible ray is long; each thing decides how near is near enough
 
 export interface Interactable {
   id: string;
   /** Text shown on screen while the player looks at it, e.g. "Press E: activate the beacon". */
   prompt: string;
+  /** How close (metres) the player must be. Default 2.5. */
+  reach?: number;
   /** Runs when the player activates it. May return a message to show. */
   activate(): string | void;
 }
@@ -25,10 +28,16 @@ export class InteractionSystem {
 
   /** Call once per frame (after the camera has moved). Returns what the player is looking at, if anything in reach. */
   update(scene: Scene, camera: Camera): Interactable | null {
-    const ray = camera.getForwardRay(REACH);
+    const ray = camera.getForwardRay(LONGEST_RAY);
     const hit = scene.pickWithRay(ray, (mesh) => mesh.isPickable && mesh.isEnabled());
-    this.current = hit?.hit && hit.pickedMesh ? (this.targets.get(hit.pickedMesh) ?? null) : null;
+    const found = hit?.hit && hit.pickedMesh ? (this.targets.get(hit.pickedMesh) ?? null) : null;
+    this.current = found && hit && hit.distance <= (found.reach ?? REACH) ? found : null;
     return this.current;
+  }
+
+  /** Forget what was being looked at (used while the opening story is playing). */
+  clear(): void {
+    this.current = null;
   }
 
   target(): Interactable | null {

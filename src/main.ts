@@ -18,8 +18,9 @@ scenes.register('game', createGameScene);
 scenes.register('loom', createLoomScene);
 scenes.register('spike3d', createSpike3DScene);
 
-// Development preview: add #3d to the address to open the 3D test room. Everything else starts at the title screen.
-scenes.goTo(window.location.hash === '#3d' ? 'spike3d' : 'title');
+// Add #3d to the address to open the 3D courtroom (#spike opens the Task 4A test room). Everything else starts at the title screen.
+const is3dHash = () => window.location.hash === '#3d' || window.location.hash === '#spike';
+scenes.goTo(is3dHash() ? 'spike3d' : 'title');
 window.addEventListener('hashchange', () => {
-  if (window.location.hash === '#3d' && scenes.current() !== 'spike3d') scenes.goTo('spike3d');
+  if (is3dHash() && scenes.current() !== 'spike3d') scenes.goTo('spike3d');
 });
