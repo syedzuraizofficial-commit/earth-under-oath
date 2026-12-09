@@ -10,8 +10,8 @@ const LONGEST_RAY = 60; // the invisible ray is long; each thing decides how nea
 
 export interface Interactable {
   id: string;
-  /** Text shown on screen while the player looks at it, e.g. "Press E: activate the beacon". */
-  prompt: string;
+  /** Text shown on screen while the player looks at it, e.g. "Press E: activate the beacon". May change with the game (a function). */
+  prompt: string | (() => string);
   /** How close (metres) the player must be. Default 2.5. */
   reach?: number;
   /** Runs when the player activates it. May return a message to show. */

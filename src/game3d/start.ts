@@ -281,7 +281,8 @@ export function startGame3D(container: HTMLElement, options: Game3DOptions = {})
     // Check what the player is looking at AFTER drawing, so the camera and meshes are up to date for this frame.
     const inPlay = !director || director.getPhase() === 'play';
     const target = inPlay ? interaction.update(world.scene, world.camera) : (interaction.clear(), null);
-    overlay.setPrompt(target?.prompt ?? null);
+    const promptText = target?.prompt;
+    overlay.setPrompt(typeof promptText === 'function' ? promptText() : (promptText ?? null));
 
     recentFrames.push(deltaMs);
     const result = benchmark.onFrame(deltaMs, instrumentation.drawCallsCounter.current, world.scene.getActiveIndices() / 3);
