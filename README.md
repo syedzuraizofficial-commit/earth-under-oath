@@ -1,55 +1,99 @@
 # Earth Under Oath: The Case for a Living World
 
-An educational 3D courtroom-investigation game about scientific reasoning, evidence analysis, and the conditions that make a living world possible.
+**Earth Under Oath** is an original browser-based 3D courtroom investigation game. The Universe has filed a case against Earth; the player investigates evidence, reasons about the conditions that support life, and builds a case through the Causality Loom.
 
-## Project overview
+The project combines scientific reasoning, evidence analysis, a first-person 3D tribunal, and a distinctive evidence-connection mechanic. The intended first playthrough is approximately 5–8 minutes.
 
-In **Earth Under Oath**, the player examines evidence and considers a case brought by the Universe against Earth. The experience combines a courtroom investigation structure with scientific ideas, interactive exhibits, and consequential judgments.
+## Current development stage
 
-The design goal is to make players reason from evidence rather than simply read facts. The project is intended to be a short, focused experience, with a first playthrough designed around approximately 5–8 minutes.
+The project contains two established foundations:
 
-## Core experience
+- **Causality Loom (2D prototype):** Exhibit I evidence fragments, relationship rules, validation feedback, pathway progress, and thesis support.
+- **3D Tribunal of Measures:** a Babylon.js courtroom, first-person movement, interaction prompts, an Arbiter-led opening, three archive doors, and performance instrumentation.
 
-- Investigate scientific exhibits and interpret evidence.
-- Explore a 3D tribunal environment.
-- Consider the conditions that support life and the fragility of a living world.
-- Make a reasoned judgment based on the evidence presented.
+The current local snapshot also contains **Milestone 1 gameplay work**: evidence-note state, a solar-wind model, Core Vault station logic, Loom rig/control logic, session state, room layout, and transitions. The latest working copy includes early integration of this gameplay state into the 3D world, plus new world-building modules and tests. That integration is still a work in progress and has not been verified end-to-end in a browser in this published snapshot.
 
-Planned verdict outcomes include **Acquitted**, **Protected Under Probation**, and **Beyond Measurement**.
+See [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) for the exact snapshot provenance and verification limits.
+
+## Screenshots
+
+| Title screen | Tribunal chamber |
+| --- | --- |
+| ![Earth Under Oath title screen](docs/screenshots/title-screen.jpg) | ![3D tribunal chamber](docs/screenshots/tribunal-chamber.jpg) |
+
+| Inspecting Earth | Core Vault door |
+| --- | --- |
+| ![Inspecting Earth in the tribunal](docs/screenshots/earth-inspection.jpg) | ![The Core Vault door](docs/screenshots/core-vault-door.jpg) |
 
 ## Technology
 
-- TypeScript
+- TypeScript (strict mode)
 - Vite
-- Babylon.js
+- Babylon.js `9.35.0`
+- Vitest and jsdom for automated tests
 
-## Current development status
+The only runtime dependency is `@babylonjs/core`, pinned to `9.35.0`. The project is designed around a $0 software/asset budget and a low-end-PC performance target. No runtime AI API is required.
 
-A working 3D tribunal prototype has been built. The project has undergone a local performance benchmark on an Intel HD Graphics 4600 system.
+## Run locally
 
-A benchmark recorded on **December 4, 2026** reported an average of 60 FPS at 1280 × 635 using the low graphics setting. This is a result from one local test configuration, not a guarantee of performance on other hardware.
+The project requires Node.js `22.22.2` or newer on 22.x, `24.15` or newer on 24.x, or `26+`.
 
-See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for the current documented status and repository limitations.
+```bash
+npm ci
+npm run dev
+```
 
-## Repository contents
+For the production build and preview:
 
-This repository is being prepared as the public project home. At initialization, it contains project documentation and repository hygiene files. **The application source code and runnable build are not included yet.** They will be added from the working development folder after the files are reviewed for secrets, private data, and third-party asset permissions.
+```bash
+npm run build
+npm run preview
+```
 
-## Development setup
+Run the automated tests and type-check with:
 
-The source code has not yet been published here, so installation and run commands are intentionally not documented yet. Once the application files are added, this section will be updated to match the actual package scripts and dependencies.
+```bash
+npm test
+npm run typecheck
+```
+
+## Try the game
+
+With the development server running, open the URL printed by Vite. The existing 2D game is available from the title screen. The 3D Tribunal is available at `/#3d`; the earlier technical test room is available at `/#spike`.
+
+In the 3D Tribunal:
+
+- **W / A / S / D:** move
+- **Mouse:** look around while the pointer is captured
+- **E:** inspect or interact with the object under the crosshair
+- **Esc:** release the mouse
+- **E / Space / click:** advance the Arbiter's opening
+- **Enter:** skip the opening
+- **B:** run the development benchmark
+
+Some debug/benchmark controls are intended for development, not normal play.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| `src/core/` | Scene manager and failure-safe versioned save system |
+| `src/ui/` | Title, 2D Loom, and 3D entry screens |
+| `src/data/` | Exhibit I evidence and scientific content |
+| `src/loom/` | Evidence connections, validation, and progress rules |
+| `src/game3d/tribunal/` | Tribunal geometry, story, interaction state, and layout |
+| `src/game3d/gameplay/` | Milestone 1 evidence, Vault, Loom, session, world, and transition logic |
+| `tests/` | Automated unit and runtime-behavior tests |
+| `docs/` | Milestone reports, project status, and screenshots |
+
+## Verification notes
+
+[`docs/TASK4B_REPORT.md`](docs/TASK4B_REPORT.md) records the verification performed for the Tribunal milestone, including its historical automated-test and browser-check results. The latest committed Milestone 1 change reports 83 new tests in its commit message. The archive used for this repository snapshot also contained additional uncommitted integration changes. Those latest changes have not been re-tested as part of this publication, so the earlier report must not be interpreted as verification of the entire current snapshot.
 
 ## Project principles
 
-- Scientific claims should be grounded in evidence.
-- Distinguish measured results from interpretation and speculation.
-- Keep the experience accessible and understandable.
-- Respect licenses and attribution requirements for external assets.
-
-## Screenshots and demo
-
-Screenshots, a playable demo link, and a short walkthrough will be added when the public-ready build is available.
-
-## Status
-
-Active independent project. Features and documentation may change as development continues.
+- Ground scientific claims in evidence and qualify uncertainty.
+- Preserve the existing working 2D prototype while developing the 3D experience.
+- Keep code modular, testable, and beginner-readable.
+- Respect third-party asset licences and attribution requirements.
+- Do not claim a test, build, or hardware benchmark passed unless it was run and recorded for the relevant snapshot.

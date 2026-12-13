@@ -1,0 +1,162 @@
+/* TEMPORARY PLACEHOLDER STYLING. Not the approved art direction.
+   Developing direction: an ancient cosmic archive meets an impossible astronomical courtroom. */
+:root {
+  --bg: #05070f;
+  --panel: rgba(14, 20, 40, 0.78);
+  --text: #e8ecf8;
+  --muted: #9aa6c7;
+  --accent: #f2c14e;
+  --accent-text: #1a1405;
+  --line: #2a3560;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: radial-gradient(ellipse at 50% 20%, #0f1633 0%, var(--bg) 70%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+.screen {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  overflow: hidden;
+}
+.starfield { position: absolute; inset: 0; width: 100%; height: 100%; }
+.star { fill: #fff; opacity: 0.75; }
+.twinkle { animation: twinkle 3.5s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: 0.2; } }
+.panel {
+  position: relative;
+  max-width: 34rem;
+  padding: 2rem 2.25rem;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.eyebrow { margin: 0; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.75rem; color: var(--muted); }
+h1 { margin: 0.4rem 0 0; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: 0.04em; }
+h2 { margin: 0.4rem 0 0; }
+h2:focus { outline: none; }
+.subtitle { margin: 0.2rem 0 1rem; color: var(--accent); font-size: 1.1rem; }
+.tagline { margin: 0 0 1.5rem; color: var(--muted); }
+.button-row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+.btn {
+  font: inherit;
+  padding: 0.7rem 1.4rem;
+  min-height: 44px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.btn:focus-visible { outline: 3px solid #8fb4ff; outline-offset: 2px; }
+.notice { margin: 1.25rem 0 0; font-size: 0.85rem; color: #f0a96a; }
+@media (prefers-reduced-motion: reduce) {
+  .twinkle { animation: none; }
+}
+
+/* ---- Causality Loom prototype (Task 3): functional layout, NOT final art ---- */
+.loom { max-width: 72rem; margin: 0 auto; padding: 1rem; }
+.loom header { margin-bottom: 1rem; }
+.loom h1 { margin: 0.25rem 0 0.75rem; }
+.loom h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
+.loom h3 { font-size: 0.95rem; margin: 0.75rem 0 0.25rem; }
+.loom h1:focus { outline: none; }
+.card { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.card p, .card ul, .card ol { margin: 0.4rem 0; }
+.note { font-size: 0.85rem; color: var(--muted); }
+.loom-layout { display: grid; gap: 1rem; }
+.fragments, .made { list-style: none; padding: 0; }
+.made { list-style: disc; padding-left: 1.25rem; font-size: 0.9rem; }
+.fragment { margin: 0.5rem 0; padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: 8px; }
+.fragment.is-selected { border: 2px solid var(--accent); padding: calc(0.6rem - 1px) calc(0.75rem - 1px); }
+.fragment-head { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+.badge { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+.button-row.left { justify-content: flex-start; margin: 0.4rem 0; }
+.btn.small { padding: 0.4rem 0.9rem; font-size: 0.9rem; }
+.details { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px dashed var(--line); font-size: 0.92rem; }
+.details a, .note a { color: #8fb4ff; }
+.verbs { border: 1px solid var(--line); border-radius: 8px; margin: 0.75rem 0; padding: 0.25rem 0.75rem 0.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); column-gap: 0.75rem; }
+.verbs legend { padding: 0 0.25rem; }
+.verb { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; }
+.verb input { width: 1.2rem; height: 1.2rem; }
+.feedback { margin-top: 0.75rem; }
+.feedback[data-tone] { padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-left-width: 6px; border-radius: 8px; }
+.feedback[data-tone='success'] { border-left-color: #6fcf97; }
+.feedback[data-tone='error'] { border-left-color: #eb8f5a; }
+.feedback[data-tone='info'] { border-left-color: #8fb4ff; }
+.celebrate { font-weight: 600; color: var(--accent); }
+.pathway[data-complete='true'] { border-color: #6fcf97; }
+.thesis[data-state='supported'] { border: 2px solid var(--accent); }
+.thesis-statement[hidden] { display: none; }
+@media (min-width: 900px) {
+  .loom-layout { grid-template-columns: 1.1fr 1fr; align-items: start; }
+  .loom-side { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+}
+
+/* ---- 3D test room (Task 4A spike): development overlay, NOT final art ---- */
+.spike3d, .game3d { position: fixed; inset: 0; background: #05070f; }
+.g3d-canvas { display: block; width: 100%; height: 100%; outline: none; cursor: pointer; }
+.g3d-crosshair { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; transform: translate(-50%, -50%); pointer-events: none; }
+.g3d-crosshair::before, .g3d-crosshair::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.85); }
+.g3d-crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; }
+.g3d-crosshair::after { left: 0; top: 6px; width: 14px; height: 2px; }
+.g3d-topleft { position: absolute; left: 0.75rem; top: 0.75rem; max-width: min(34rem, 60vw); display: grid; gap: 0.4rem; justify-items: start; }
+.g3d-banner, .g3d-hint, .g3d-prompt, .g3d-message, .g3d-benchmark-note, .g3d-loading { margin: 0; padding: 0.3rem 0.6rem; background: rgba(5, 7, 15, 0.75); border-radius: 6px; font-size: 0.9rem; }
+.g3d-hint { color: var(--muted); font-size: 0.8rem; }
+.g3d-prompt { position: absolute; left: 50%; bottom: 22%; transform: translateX(-50%); font-size: 1.05rem; border: 1px solid var(--accent); }
+.g3d-message { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); }
+.g3d-benchmark-note { position: absolute; left: 50%; top: 0.75rem; transform: translateX(-50%); border: 1px solid #8fb4ff; }
+.g3d-readout { position: absolute; right: 0.75rem; top: 0.75rem; margin: 0; padding: 0.5rem 0.7rem; max-width: 46vw; overflow: hidden; background: rgba(5, 7, 15, 0.8); border: 1px solid var(--line); border-radius: 6px; font: 0.78rem/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+.g3d-readout[hidden], .g3d-prompt[hidden], .g3d-message[hidden], .g3d-benchmark-note[hidden], .g3d-reportbox[hidden] { display: none; }
+.g3d-reportbox { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(44rem, 92vw); padding: 0.75rem 1rem; background: rgba(14, 20, 40, 0.96); border: 1px solid var(--accent); border-radius: 10px; }
+.g3d-reportbox h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.g3d-report { width: 100%; font: 0.8rem/1.4 ui-monospace, Consolas, monospace; color: var(--text); background: #05070f; border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem; }
+.g3d-loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+@media (max-width: 700px) { .g3d-readout { max-width: 92vw; top: auto; bottom: 0.75rem; right: 0.75rem; font-size: 0.7rem; } }
+
+/* ---- The Tribunal of Measures (Task 4B): the six-colour palette ---- */
+.game3d {
+  --ink: #0b0f19;
+  --copper: #b87333;
+  --patina: #2a7b6c;
+  --parchment: #f4eedc;
+  --blue: #1d3557;
+  --green: #2d6a4f;
+}
+.g3d-fade { position: absolute; inset: 0; background: var(--ink); pointer-events: none; transition: opacity 0.25s linear; }
+.g3d-objective { position: absolute; left: 50%; top: 0.75rem; transform: translateX(-50%); margin: 0; padding: 0.35rem 0.9rem; max-width: min(36rem, 80vw); text-align: center; font-size: 0.95rem; color: var(--parchment); background: rgba(11, 15, 25, 0.78); border: 1px solid var(--copper); border-radius: 6px; }
+.g3d-objective[hidden] { display: none; }
+.g3d-benchmark-note { top: 3.6rem; }
+.g3d-message { max-width: min(46rem, 90vw); text-align: center; font-size: 1.05rem; line-height: 1.45; padding: 0.55rem 0.9rem; color: var(--parchment); border: 1px solid var(--copper); }
+.g3d-dialogue { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: min(46rem, 92vw); padding: 0.8rem 1.2rem; background: rgba(11, 15, 25, 0.88); border: 1px solid var(--copper); border-left: 6px solid var(--patina); border-radius: 8px; }
+.g3d-dialogue[hidden] { display: none; }
+.g3d-speaker { margin: 0 0 0.3rem; font-size: 0.78rem; letter-spacing: 0.2em; color: var(--copper); }
+.g3d-dialogue-text { margin: 0; min-height: 3.2em; font-size: 1.25rem; line-height: 1.45; color: var(--parchment); }
+.g3d-dialogue-hint { margin: 0.4rem 0 0; font-size: 0.8rem; color: #9aa6c7; text-align: right; }
+/* The ledger: a longer note (evidence collected, or the Loom's answer). Same corner as the dialogue box, and it wins
+   while it is open, because the player has just done something and needs to read what happened. */
+.g3d-ledger { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: min(44rem, 92vw); max-height: 46vh; overflow-y: auto; padding: 0.8rem 1.1rem; background: rgba(11, 15, 25, 0.92); border: 1px solid var(--copper); border-left: 6px solid var(--patina); border-radius: 8px; }
+.g3d-ledger[hidden] { display: none; }
+.g3d-ledger[data-tone='success'] { border-left-color: var(--green); }
+.g3d-ledger[data-tone='error'] { border-left-color: #b4553f; }
+.g3d-ledger[data-tone='info'] { border-left-color: var(--blue); }
+.g3d-ledger-heading { margin: 0 0 0.3rem; font-size: 0.82rem; letter-spacing: 0.16em; color: var(--copper); }
+.g3d-ledger-text { margin: 0; font-size: 1.02rem; line-height: 1.5; color: var(--parchment); }
+.g3d-ledger-extra { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.45; color: #cfe6d8; }
+.g3d-startcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; padding: 1.5rem; text-align: center; background: rgba(11, 15, 25, 0.84); }
+.g3d-startcard[hidden] { display: none; }
+.g3d-card-title { margin: 0; font-size: clamp(2rem, 7vw, 3.8rem); letter-spacing: 0.18em; font-weight: 600; color: var(--copper); }
+.g3d-card-subtitle { margin: 0 0 1.2rem; font-size: clamp(1rem, 2.6vw, 1.35rem); letter-spacing: 0.12em; color: var(--parchment); }
+.g3d-startcard .g3d-card-button { background: var(--copper); border-color: var(--copper); color: var(--ink); font-size: 1.1rem; padding: 0.8rem 2rem; }
+.g3d-card-hint { margin: 1rem 0 0; max-width: 28rem; font-size: 0.85rem; color: #9aa6c7; }
+@media (prefers-reduced-motion: reduce) { .g3d-fade { transition: none; } }
